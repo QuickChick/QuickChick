@@ -43,6 +43,7 @@ jobs:
             # The default 60-second solver limit is too short for Rocq 9.0's repository.
             export OPAMSOLVERTIMEOUT=300
             startGroup "Setup and print opam config"
+              opam unpin dune
               opam config list; opam repo list; opam list
             endGroup
           after_script: |
