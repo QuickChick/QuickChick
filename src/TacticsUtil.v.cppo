@@ -1,13 +1,7 @@
 Require Import String.
 Require Import List.
 
-Require Import RoseTrees.
-Require Import Show.
-Require Import State.
-Require Import Producer Generators.
-Require Import Classes.
-Require Import DependentClasses.
-Require Import Tactics.
+From QuickChick Require Import RoseTrees Show State Producer Generators Classes DependentClasses Tactics.
 
 From Ltac2 Require Import Ltac2.
 From Ltac2 Require Import Message.

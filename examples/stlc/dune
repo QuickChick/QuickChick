@@ -1,4 +1,4 @@
-(coq.theory
+(rocq.theory
  (name QuickChick.stlc)
  (theories QuickChick)
  (modules
