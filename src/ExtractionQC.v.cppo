@@ -23,11 +23,11 @@ Extraction Blacklist String List Nat.
 Extract Inductive Hexadecimal.int => "((Obj.t -> Obj.t) -> (Obj.t -> Obj.t) -> Obj.t) (* Hexadecimal.int *)"
   [ "(fun x pos _ -> pos (Obj.magic x))"
     "(fun y _ neg -> neg (Obj.magic y))"
-  ] "(fun i pos neg -> Obj.magic i pos neg)".
+  ] "(fun pos neg i -> Obj.magic i pos neg)".
 Extract Inductive Number.int => "((Obj.t -> Obj.t) -> (Obj.t -> Obj.t) -> Obj.t) (* Number.int *)"
   [ "(fun x dec _ -> dec (Obj.magic x))"
     "(fun y _ hex -> hex (Obj.magic y))"
-  ] "(fun i dec hex -> Obj.magic i dec hex)".
+  ] "(fun dec hex i -> Obj.magic i dec hex)".
 
 (** Temporary fix for https://github.com/coq/coq/issues/7017. *)
 (** Scott encoding of [Decimal.int] as [forall r. (uint -> r) -> (uint -> r) -> r]. *)
@@ -122,7 +122,7 @@ Extract Inlined Constant eqn => "(=)".
 
 Extract Inlined Constant Nat.add => "(+)".
 Extract Inlined Constant Nat.mul => "( * )".
-Extract Inlined Constant Nat.sub => "(-)".
+Extract Inlined Constant Nat.sub => "(fun n m -> max 0 (n-m))".
 Extract Constant Nat.log2 => "(let rec log2 x = if x <= 1 then 0 else 1 + log2 (x / 2) in log2)".
 Extract Inlined Constant Nat.eqb => "(=)".
 Extract Inlined Constant Coq.Init.Nat.eqb => "(=)".
