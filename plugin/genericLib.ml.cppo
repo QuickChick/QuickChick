@@ -1344,7 +1344,11 @@ let define_new_inductive (ty_ctr, ty_params, ctrs, typ) =
   msg_debug (str "About to declare: " ++ fnl ());
   msg_debug (str "me_arity: " ++ Constr.debug_print oie.mind_entry_arity ++ fnl ());
   List.iteri (fun i c -> msg_debug (str "me_consname: " ++ int i ++ Constr.debug_print c ++ fnl ())) oie.mind_entry_lc;
-  ignore (DeclareInd.declare_mutual_inductive_with_eliminations entry uentry impls) 
+  ignore (DeclareInd.declare_mutual_inductive_with_eliminations
+#if COQ_VERSION >= (9, 4, 0)
+    ~poly:default_poly
+#endif
+    entry uentry impls)
  
 (* Declares a new Fixpoint function.
 
