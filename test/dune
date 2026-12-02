@@ -2,15 +2,17 @@
   (name runtest)
   (deps (alias_rec all)))
 
-(coq.theory
+(rocq.theory
   (name QuickChick.Testing)
   (theories QuickChick)
   (modules plugin derive extraction))
 
-(coq.extraction
+(rocq.extraction
   (prelude mutation)
   (extracted_modules mutation)
-  (theories QuickChick))
+  (theories QuickChick
+   Stdlib ExtLib SimpleIO mathcomp HB elpi elpi_elpi
+  ))
 
 (test
   (name mutation)

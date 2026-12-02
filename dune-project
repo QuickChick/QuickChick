@@ -1,10 +1,10 @@
-(lang dune 3.12)
-(using coq 0.7)
+(lang dune 3.21)
+(using rocq 0.11)
 (using menhir 2.0)
 (name coq-quickchick)
 (version dev)
 
-(generate_opam_files true)
+(generate_opam_files false) ; disable for one QuickChick release then drop coq-simple-io
 
 (source (github QuickChick/QuickChick))
 (license MIT)
@@ -36,7 +36,7 @@
   (coq (>= 8.15~))
   coq-ext-lib
   coq-mathcomp-ssreflect
-  (coq-simple-io (>= 1.6.0))
+  rocq-simple-io
   ocamlfind
   ocamlbuild)
 )
