@@ -166,7 +166,23 @@ let dependent_target ~mode expression =
       match EConstr.kind sigma arg with
       | Constr.Rel n when List.nth context (n - 1) = Names.Name id -> Some i
       | _ -> None) (Array.to_list args) |> List.filter_map Fun.id in
+    (* The output's de Bruijn index in [term]; it occurs elsewhere when an
+       argument other than the output position mentions it. An unresolved
+       instance argument records the whole context, so it is skipped. *)
+    let rec index_of i = function
+      | n :: rest -> if n = Names.Name id then i else index_of (i + 1) rest
+      | [] -> assert false in
+    let index = index_of 1 context in
+    let occurs_inside position = List.exists (fun (i, arg) ->
+      i <> position && not (EConstr.isEvar sigma arg)
+      && not (EConstr.Vars.noccurn sigma index arg))
+      (List.mapi (fun i arg -> (i, arg)) (Array.to_list args)) in
     match positions with
+    | [position] when occurs_inside position -> CErrors.user_err Pp.(str "Unsupported output "
+        ++ Names.Id.print id ++ str ": it is a whole argument of the relation but also"
+        ++ str " occurs inside another argument. Derivations cannot generate an output"
+        ++ str " that must satisfy an equation; each output must occur once, as a whole"
+        ++ str " argument.")
     | [position] -> position
     | [] -> CErrors.user_err Pp.(str "Unsupported output " ++ Names.Id.print id
         ++ str ": it occurs inside an argument, not as a whole argument of the"

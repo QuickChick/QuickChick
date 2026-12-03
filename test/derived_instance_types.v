@@ -152,6 +152,10 @@ Proof. reflexivity. Qed.
    satisfy an equation; the command reports it as unsupported. *)
 Fail QuickChick Derive Generator for (fun x => input_guard x x).
 Fail QuickChick Derive Generator for (fun x => input_guard (S x) 3).
+(* A whole-argument output that also occurs in another argument would get an
+   instance for a fixed first argument, which cannot serve the request. *)
+Fail QuickChick Derive Generator for (fun x => input_guard (S x) x).
+Fail QuickChick Derive Enumerator for (fun x => input_guard (S x) x).
 
 (* These are public contracts to preserve when switching QuickChick Derive's engine.
    A Gen-only dictionary is enough for the current sized derivation. *)
