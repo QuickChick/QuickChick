@@ -104,9 +104,31 @@ let write_file file text =
   let channel = open_out_bin file in
   output_string channel text; close_out channel
 
+(* Compiled scorers are loaded and run, so they are cached in a directory
+   only the current user can write: $XDG_CACHE_HOME/quickchick/scorers, or
+   ~/.cache/quickchick/scorers. A directory that another user owns or can
+   write is refused rather than trusted. *)
 let cache_directory () =
-  let dir = Filename.concat (Filename.get_temp_dir_name ()) "QuickChick-scorers" in
-  (try Unix.mkdir dir 0o755 with Unix.Unix_error (Unix.EEXIST, _, _) -> ());
+  let absolute dir = dir <> "" && not (Filename.is_relative dir) in
+  let root = match Sys.getenv_opt "XDG_CACHE_HOME", Sys.getenv_opt "HOME" with
+    | Some dir, _ when absolute dir -> dir
+    | _, Some home when absolute home -> Filename.concat home ".cache"
+    | _ -> error (str "Cannot find a cache directory for compiled Rocq scorers:"
+                  ++ str " set HOME or XDG_CACHE_HOME.") in
+  let rec make dir mode =
+    if not (Sys.file_exists dir) then begin
+      make (Filename.dirname dir) 0o755;
+      try Unix.mkdir dir mode with Unix.Unix_error (Unix.EEXIST, _, _) -> ()
+    end in
+  let dir = Filename.concat (Filename.concat root "quickchick") "scorers" in
+  make (Filename.dirname dir) 0o755;
+  make dir 0o700;
+  if Sys.os_type = "Unix" then begin
+    let stats = Unix.stat dir in
+    if stats.Unix.st_uid <> Unix.getuid () || stats.Unix.st_perm land 0o022 <> 0 then
+      error (str "Refusing the compiled-scorer cache " ++ str dir
+             ++ str ": it must belong to you and be writable only by you.")
+  end;
   dir
 
 let run command =
@@ -169,9 +191,16 @@ let load reference =
   (match PolicyRegistry.find key with
    | Some _ -> ()
    | None ->
-     let base = Filename.concat dir ("qc_scorer_" ^ key) in
-     let cmxs = base ^ ".cmxs" in
+     let cmxs = Filename.concat dir ("qc_scorer_" ^ key ^ ".cmxs") in
      if not (Sys.file_exists cmxs) then begin
+       (* Each process compiles under its own module name and renames the
+          result into place, so concurrent builds never load a partial file. *)
+       let base = Filename.concat dir
+         (Printf.sprintf "qc_scorer_%s_%d" key (Unix.getpid ())) in
+       let cleanup () = List.iter (fun ext ->
+         try Sys.remove (base ^ ext) with Sys_error _ -> ())
+         [".ml"; ".mli"; ".cmi"; ".cmx"; ".o"; ".cmxs"] in
+       Fun.protect ~finally:cleanup (fun () ->
        let entry name = Names.Id.to_string (List.assoc name names) in
        let registration = Printf.sprintf
          "\nlet () = Quickchick_plugin.PolicyRegistry.register %S\n\
@@ -192,8 +221,9 @@ let load reference =
            (Filename.quote plugin) (Filename.quote (base ^ ".mli")))) interface;
        run (Printf.sprintf
          "ocamlfind ocamlopt -shared -opaque -rectypes -w a -I %s -I %s -o %s %s"
-         (Filename.quote plugin) (Filename.quote dir) (Filename.quote cmxs)
-         (Filename.quote (base ^ ".ml")))
+         (Filename.quote plugin) (Filename.quote dir) (Filename.quote (base ^ ".cmxs"))
+         (Filename.quote (base ^ ".ml")));
+       Sys.rename (base ^ ".cmxs") cmxs)
      end;
      (try Dynlink.loadfile_private cmxs
       with Dynlink.Error e ->

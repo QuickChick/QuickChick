@@ -96,8 +96,11 @@ schedule if it wants), and compares scores; lower is better.
 
 `QC Scorer my_policy.` extracts the policy to OCaml, compiles it with
 `ocamlfind ocamlopt`, and loads it into the plugin, so scoring runs as native
-code. The compiled object is cached in the system temporary directory, under
-`QuickChick-scorers`, keyed by the extracted code and the plugin.
+code. The compiled object is cached in `$XDG_CACHE_HOME/quickchick/scorers`
+(by default `~/.cache/quickchick/scorers`), keyed by the extracted code and
+the plugin. Because the cached code is loaded and run, the directory must
+belong to the current user and be writable only by them; QuickChick creates
+it that way and refuses a directory that is not.
 
 **Views.** The policy sees each candidate's steps with their sources, grades
 and patterns, the constructor's locals and inputs, and the state of each
