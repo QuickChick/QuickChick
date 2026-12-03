@@ -1,0 +1,26 @@
+(coq.extraction
+  (prelude seed_replay)
+  (extracted_modules seed_replay)
+  (theories QuickChick))
+
+(executable
+  (name seed_replay)
+  (modules seed_replay)
+  (flags :standard -w -39-67 -alert --deprecated)
+  (libraries zarith))
+
+(rule
+  (targets seed_replay1.out seed_replay2.out)
+  (action
+    (setenv QUICKCHICK_SEED 4242
+      (progn
+        (with-stdout-to seed_replay1.out (run ./seed_replay.exe))
+        (with-stdout-to seed_replay2.out (run ./seed_replay.exe))))))
+
+; The same seed replays the same run, and a failure reports its seed.
+(rule
+  (alias runtest)
+  (action
+    (progn
+      (diff seed_replay1.out seed_replay2.out)
+      (run grep -q "Seed: 4242" %{dep:seed_replay1.out}))))

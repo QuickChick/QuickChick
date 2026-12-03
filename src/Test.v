@@ -342,19 +342,29 @@ Definition quickCheckWith {prop : Type} {_ : Checkable prop}
         | None          => (newRandomSeed, computeSize' a)
         (* make it more random...? need IO action *)
       end in
-  test (MkState (maxSuccess a)  (* maxSuccessTests   *)
-                (maxDiscard a)  (* maxDiscardTests   *)
-                (maxShrinks a)  (* maxShrinks        *)
-                computeFun      (* computeSize       *)
-                0               (* numSuccessTests   *)
-                0               (* numDiscardTests   *)
-                (Map.empty nat) (* labels            *)
-                false           (* expectedFailure   *)
-                rnd             (* randomSeed        *)
-                0               (* numSuccessShrinks *)
-                0               (* numTryShrinks     *)
-                (analysis a)  (* analysisFlag      *)
-       ) (run (checker p)).
+  let result :=
+    test (MkState (maxSuccess a)  (* maxSuccessTests   *)
+                  (maxDiscard a)  (* maxDiscardTests   *)
+                  (maxShrinks a)  (* maxShrinks        *)
+                  computeFun      (* computeSize       *)
+                  0               (* numSuccessTests   *)
+                  0               (* numDiscardTests   *)
+                  (Map.empty nat) (* labels            *)
+                  false           (* expectedFailure   *)
+                  rnd             (* randomSeed        *)
+                  0               (* numSuccessShrinks *)
+                  0               (* numTryShrinks     *)
+                  (analysis a)  (* analysisFlag      *)
+         ) (run (checker p)) in
+  (* A failure from the program's own seed says how to replay it. *)
+  match replay a, result with
+  | None, Failure n shrinks discards seed size output labels reason =>
+    if analysis a then result
+    else Failure n shrinks discards seed size
+           (output ++ newline ++ "Seed: " ++ show randomSeedNumber
+            ++ " (set QUICKCHICK_SEED to replay)")%string labels reason
+  | _, _ => result
+  end.
 
 Definition quickSample {A} `{Show A}
   (a : Args) (g : G A) : list (AugmentedTime A) :=

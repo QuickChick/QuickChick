@@ -10,7 +10,13 @@ Axiom randomSeed_inhabited : inhabited RandomSeed.
 Axiom randomNext     : RandomSeed -> Z * RandomSeed.
 Axiom randomGenRange : RandomSeed -> Z * Z.
 Axiom mkRandomSeed   : Z          -> RandomSeed.
-Axiom newRandomSeed  : RandomSeed.
+
+(* The number that seeds a test program's random values: the value of the
+   environment variable QUICKCHICK_SEED if it is set, and a fresh random
+   number otherwise. A failing test reports it, so the run can be replayed. *)
+Axiom randomSeedNumber : nat.
+Axiom seedOfNumber     : nat -> RandomSeed.
+Definition newRandomSeed : RandomSeed := seedOfNumber randomSeedNumber.
 
 (* begin randomSplitAssumption *)
 Axiom randomSplit : RandomSeed -> RandomSeed * RandomSeed.

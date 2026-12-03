@@ -807,6 +807,19 @@ Record Args :=
 ]]
 *)
 
+(** Each test program draws its random values from one seed, a fresh
+    random number by default. When a test fails, QuickChick prints the
+    seed after the result:
+[[
+   *** Failed after 11 tests and 4 shrinks. (0 discards)
+   Seed: 4242 (set QUICKCHICK_SEED to replay)
+]]
+    Running again with the environment variable [QUICKCHICK_SEED] set to
+    that number replays the run, as long as the property and its
+    generators are unchanged. This works for [QuickChick] and [quickchick],
+    whose test programs inherit the environment of [coqc], and for
+    extracted programs: [QUICKCHICK_SEED=4242 ./tests]. *)
+
 (** Tests are extracted to OCaml and compiled in a fresh subdirectory of
     [QuickChick] in the system temporary directory ([TMPDIR], or [/tmp]).
     [QuickChick Extract Dir] (or [QC Extract Dir]) sets another parent
