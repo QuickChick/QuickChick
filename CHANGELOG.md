@@ -122,7 +122,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `quickchick` tests goals about functions such as `List.In`: a premise
   defined by a function is checked once its variables are generated. After
   `intros`, it tests the goal with the variables it mentions, and the
-  hypotheses about them, quantified again.
+  hypotheses about them, quantified again. A hypothesis is kept when it
+  mentions a kept variable, wherever it sits in the context; the
+  hypotheses it drops are named by the warning
+  `quickchick-dropped-hypothesis`, since a counterexample need not
+  satisfy them.
 - Relations may take functions, such as a typing context `nat -> ty`, apply
   them in a conclusion (`ctx n`), and pass computed arguments such as
   `fun k => match k with ...` to their premises.
