@@ -763,4 +763,8 @@ let define_new_inductive ((ty_ctr, ty_params, ctrs, typ) : rocq_relation) =
 #endif
     evd in
   Flags.quiet := false;
-  ignore (DeclareInd.declare_mutual_inductive_with_eliminations entry uentry [])
+  ignore (DeclareInd.declare_mutual_inductive_with_eliminations
+#if COQ_VERSION >= (9, 4, 0)
+    ~poly:PolyFlags.default
+#endif
+    entry uentry [])
