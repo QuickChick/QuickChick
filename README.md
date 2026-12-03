@@ -64,8 +64,8 @@ Other examples:
   - `examples/stlc`
   - `examples/ifc-basic` 
 
-Running `make tests` in the top-level QuickChick folder will check and execute all of these.
-If successful, you should see "success" at the end.
+Running `dune runtest` in the top-level QuickChick folder checks and runs the
+test suite.
 
 ## Documentation
 
@@ -144,6 +144,12 @@ Dependencies are listed in [`coq-quickchick.opam`](./coq-quickchick.opam).
 ### Build
 
     dune build
+
+`make`, `make install` and `make test` run the corresponding dune commands.
+
+For editors, link the dune project file after building:
+
+    ln -s _CoqProject.dune _CoqProject
 
 ### Install from a checkout
 
