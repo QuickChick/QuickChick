@@ -2,13 +2,17 @@ From QuickChick Require Import QuickChick.
 From Coq Require Import Bool ZArith List.
 Import ListNotations.
 
-(* A small de Bruijn-indexed simply typed lambda calculus. *)
+(* A small de Bruijn-indexed simply typed lambda calculus with a planted
+   bug: [shift] does not increment its cutoff under [Abs] (the correct
+   branch is [Abs t (go (1 + cutoff)%Z body)]). Testing preservation
+   directly with [quickchick] finds a counterexample, which requires a
+   reduction step that substitutes under a binder. *)
 
 Inductive typ :=
 | TBool : typ
 | TFun  : typ -> typ -> typ.
 
-Derive GenSized for typ.
+QuickChick Derive GenSized for typ.
 
 Open Scope string.
 
@@ -38,7 +42,7 @@ Inductive term :=
 | Abs  : typ -> term -> term
 | App  : term -> term -> term.
 
-Derive GenSized for term.
+QuickChick Derive GenSized for term.
 
 Fixpoint show_term (e : term) : string :=
   match e with
@@ -58,7 +62,7 @@ Proof. dec_eq. Defined.
 
 Definition context := list typ.
 
-(* Deliberately buggy shift for the live demo. *)
+(* Deliberately buggy shift. *)
 Definition shift (d : Z) (ex : term) : term :=
   let fix go (cutoff : Z) (e : term) :=
       match e with
@@ -137,10 +141,6 @@ Inductive typing (Gamma : context) : term -> typ -> Prop :=
 
 Extract Constant defSize => "4".
 Extract Constant defNumDiscards => "50000".
-QuickChickDebug Debug Off.
-
-(* ---------------------------------------------------------------------- *)
-(* Live demo starts here. *)
 
 Theorem preservation : forall e e' t,
     typing [] e t ->

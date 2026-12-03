@@ -8,6 +8,7 @@
     PluginTest
     ProofGen
     ; Reflection  ; slow
+    STLCShiftBug
     TacticExampleX
     tagging
     ; zoo  ; broken
