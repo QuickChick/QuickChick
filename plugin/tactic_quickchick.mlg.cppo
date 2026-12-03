@@ -183,6 +183,12 @@ let quickchick_schedules =
 
 let quickchick_it size idx =
   Proofview.Goal.enter_one begin fun gl ->
+    if idx < 0 then CErrors.user_err (str (Printf.sprintf
+      "quickchick: the schedule index must be 0 or more, not %d." idx));
+    (match size with
+     | Some s when s < 0 -> CErrors.user_err (str (Printf.sprintf
+         "quickchick: the test size must be 0 or more, not %d." s))
+     | _ -> ());
     let e = Proofview.Goal.env gl in
     let evd = Proofview.Goal.sigma gl in
     let c = close_over_context e evd (Proofview.Goal.concl gl) in

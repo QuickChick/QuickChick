@@ -20,6 +20,10 @@ Goal forall a b c d s, le' a b -> le' b c -> plus' a c s -> le' c d -> le' a d.
   Fail quickchick 3 10.
   quickchick_idx 2.
   Fail quickchick_idx 10.
+  (* Negative arguments are user errors, which tryif catches; an anomaly
+     would escape it. *)
+  tryif quickchick 3 -1 then fail "negative index accepted" else idtac.
+  tryif quickchick -3 0 then fail "negative size accepted" else idtac.
 Abort.
 
 QC Scorer budget_aware.
