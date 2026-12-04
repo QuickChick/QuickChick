@@ -136,7 +136,7 @@ let ranked_theorem_schedules ?(keep = max_int) (thm : rocq_type) =
   let scores entries = List.map (fun (_, _, score) -> score) entries in
   let same_scores a b = List.length a = List.length b &&
     List.for_all2 (fun x y -> compare_theorem_scores (x, 0) (y, 0) = 0) a b in
-  if lazy_keep && Sys.getenv_opt "QC_SCHEDULE_SCORE_PRUNING" = Some "verify" then begin
+  if lazy_keep && Settings.verify_pruning () then begin
     let exhaustive = rank ~lazy_keep:false (matches (grouped_selector D_Thm)) in
     if not (same_scores (scores ranked)
               (List.filteri (fun j _ -> j < keep) (scores exhaustive))) then

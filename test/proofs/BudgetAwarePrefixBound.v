@@ -7,7 +7,7 @@
     with unstable dependencies at their best, forced checks at Checking, and
     variable dependencies raised by the floor's look-ahead.
 
-    The search supplies these premises, which QC_SCHEDULE_SCORE_PRUNING=verify
+    The search supplies these premises, which Set QuickChick Debug Verify Pruning
     checks at run time: a step's score does not depend on its position; each
     variable is produced at most once; a hypothesis's steps count each of its
     variables that is neither an input nor one of its outputs at least once

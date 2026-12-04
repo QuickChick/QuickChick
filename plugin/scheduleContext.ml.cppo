@@ -374,7 +374,7 @@ let has_schedule_instance ?(cached = true) relation outputs ds constrained =
     match instance_requirements
         ~allow_root:(match relation with DTyParam _ -> true | _ -> false)
         env sigma goal names with Some _ -> true | None -> false in
-  let check = Sys.getenv_opt "QC_CHECK_INSTANCE_CACHE" <> None in
+  let check = Settings.check_caches () in
   let report cached fresh =
     Feedback.msg_warning (str ("[instance-cache] stale answer for " ^
       rocq_constr_to_string relation ^ ": cached " ^ string_of_bool cached ^
@@ -726,10 +726,7 @@ let with_temporary_memo_state f =
 (* A completed, cycle-independent dependency entry is determined by its key,
    so candidates may share it. Without sharing, every candidate re-derives
    every dependency, which multiplies along nested derivations. *)
-let reuse_stable_entries () =
-  match Sys.getenv_opt "QC_SCHEDULE_REUSE_STABLE" with
-  | Some ("0" | "false" | "no") -> false
-  | _ -> true
+let reuse_stable_entries () = Settings.memo_sharing ()
 
 (* Scoring a candidate derives its dependencies in scratch memo state. Shared
    stable entries are visible to it and new ones are kept; everything else
@@ -767,10 +764,10 @@ let budget_context inputs = {
   finite_pins = derivation_finite_pins ();
   completed_dependency = budget_dependency_score }
 
-(* QC_SCHEDULE_SELECTION_LOG=<file> appends one line per selected constructor
+(* [QuickChick Debug Selection Log] appends one line per selected constructor
    schedule, for comparing rankings across runs. *)
 let log_schedule_selection ind_name ctr result_vars output_vars ds opt schedule =
-  match Sys.getenv_opt "QC_SCHEDULE_SELECTION_LOG" with
+  match Settings.selection_log () with
   | None | Some "" -> ()
   | Some file ->
     let key = budget_key ind_name result_vars output_vars ds in
@@ -785,7 +782,7 @@ let log_schedule_selection ind_name ctr result_vars output_vars ds opt schedule 
     Fun.protect ~finally:(fun () -> close_out channel)
       (fun () -> output_string channel line)
 
-let schedule_group_mode () = match Sys.getenv_opt "QC_SCHEDULE_GROUPS" with
-  | Some ("0" | "false" | "no") -> `Off
-  | Some "verify" -> `Verify
-  | _ -> `On
+let schedule_group_mode () =
+  if Settings.verify_groups () then `Verify
+  else if Settings.groups () then `On
+  else `Off

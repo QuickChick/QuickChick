@@ -253,7 +253,7 @@ QuickChick Derive Generator for (fun e' => bigstep e e').
 Theorem preservation : forall g e τ e',
     typing g e τ -> pstep e = Some e' ->
     typing g e' τ.
-Proof. QuickChickDebug Debug Off.
+Proof. Unset QuickChick Debug.
 
        Extract Constant defNumTests => "10".
        quickchick_schedules. quickchick_idx 0.

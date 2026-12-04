@@ -22,7 +22,7 @@ Inductive Good {A : Type} : Foo A -> Prop :=
 | Good1 : Good Foo1
 | Good2 : forall a f, Good (Foo2 a f f).
 
-(* QuickChickDebug Debug On. *)
+(* Set QuickChick Debug. *)
 MergeTest (fun x => NoParam x).
 MergeTest (fun x => Good x).
 

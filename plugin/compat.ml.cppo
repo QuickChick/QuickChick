@@ -213,3 +213,14 @@ let warning ~name pp =
   let warn = CWarnings.create ~name ~category:"quickchick" pp in
   fun x -> warn x
 #endif
+
+(* Rocq options; each returns a function reading the current value. *)
+#if COQ_VERSION >= (8, 18, 0)
+let bool_option key value = (Goptions.declare_bool_option_and_ref ~key ~value ()).Goptions.get
+let int_option key value = (Goptions.declare_int_option_and_ref ~key ~value ()).Goptions.get
+let string_option key = (Goptions.declare_stringopt_option_and_ref ~key ~value:None ()).Goptions.get
+#else
+let bool_option key value = Goptions.declare_bool_option_and_ref ~depr:false ~key ~value
+let int_option key value = Goptions.declare_int_option_and_ref ~depr:false ~key ~value
+let string_option key = Goptions.declare_stringopt_option_and_ref ~depr:false ~key
+#endif

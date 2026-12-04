@@ -225,7 +225,7 @@ Arguments compare_scores {S} _ _ _.
    [group_fields], most significant first. An [Additive] field keeps its
    strict order and ties when both sides are combined with the same score
    (a sum); an [Extremal] field keeps only its non-strict order (a maximum
-   or minimum). The plugin trusts these laws; QC_SCHEDULE_GROUPS=verify
+   or minimum). The plugin trusts these laws; [Set QuickChick Debug Verify Groups]
    compares grouped with joint search. *)
 Inductive field_kind := Additive | Extremal.
 

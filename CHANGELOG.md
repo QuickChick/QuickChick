@@ -92,9 +92,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   derived, computed by its own leaf and relation scorers. `QuickChick.SchedulingPolicyLaws` builds
   policies from step scores with both proofs supplied.
 - Schedule selection is exact by default: score-based pruning, proved sound
-  for the built-in rankings, replaces the 1,000-candidate cap. Set
-  `QC_SCHEDULE_SCORE_PRUNING=0` to disable it. Cardinality ranking has no
+  for the built-in rankings, replaces the 1,000-candidate cap.
+  `Unset QuickChick Pruning.` disables it. Cardinality ranking has no
   bounds and keeps the cap.
+- Schedule search is configured with Rocq options rather than environment
+  variables: `QuickChick Pruning`, and `QuickChick Debug ...` options for
+  tracing and validation (see `doc/SchedulingPolicies.md`).
+  `QuickChickDebug Debug On/Off` is deprecated in favour of
+  `Set/Unset QuickChick Debug`.
 - `quickchick` on a goal over an abstract type, and derivation of a
   constructor whose premise is an implication or quantified statement,
   report what is unsupported instead of failing with an anomaly.

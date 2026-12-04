@@ -1,4 +1,6 @@
 From QuickChick Require Import QuickChick.
+Set QuickChick Debug Verify Pruning.
+Set QuickChick Debug Max Candidates 0.
 QC Scorer budget_aware.
 Require Import List. Import ListNotations.
 

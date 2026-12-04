@@ -18,6 +18,12 @@ Inductive P : nat -> fn_box -> Prop :=
 with Q : nat -> fn_box -> Prop :=
 | Q0 : Q 0 box_p
 | QS : forall n k x, P n k -> Nat.even x = true -> Q (S n) k.
+(* The round limit is an option: this cycle needs three rounds, so with one
+   the warning (an error here) fires. *)
+Section OneRound.
+Local Set QuickChick Debug Fixed Point Rounds 1.
+Fail QuickChick Derive Enumerator for (fun k => P n k).
+End OneRound.
 QuickChick Derive Enumerator for (fun k => P n k).
 
 (* Here k can also come from R, at a fixed cost of three. The counts first

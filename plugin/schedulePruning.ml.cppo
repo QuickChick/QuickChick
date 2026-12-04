@@ -52,8 +52,7 @@ let make_context ~ds ~prefer_dense ~mode ~reuse_stable ~grade = {
             bound_cache_hits = ref 0; bound_cache_misses = ref 0;
             leaf_cache_hits = ref 0; mode_cache_hits = ref 0;
             bound_cpu = ref 0.; leaf_cpu = ref 0.; final_cpu = ref 0. };
-  trace_bounds = schedule_trace_enabled () &&
-    Sys.getenv_opt "QC_SCHEDULE_TRACE_BOUNDS" = Some "1";
+  trace_bounds = schedule_trace_enabled () && Settings.trace_bounds ();
   mode_grade_cache = Hashtbl.create 32;
   bound_grade_cache = Hashtbl.create 32;
   leaf_score_cache = Hashtbl.create 32;

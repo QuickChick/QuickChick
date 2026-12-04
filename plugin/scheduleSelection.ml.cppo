@@ -122,7 +122,7 @@ let record_cardinality_count ind_name output_idxs ds ctrs constructor_schedules 
     let count = CardinalityScore.mode_count_of context ds steps in
     match cardinality_count_key ind_name output_idxs ds with
     | Some key ->
-      if Sys.getenv_opt "QC_CARDINALITY_TRACE" <> None then
+      if schedule_trace_enabled () then
         Feedback.msg_notice (str (Printf.sprintf "[cardinality-count] %s|%s|%s %s\n"
           (ty_ctr_to_string ind_name) (String.concat "," (List.map string_of_int output_idxs))
           (schedule_rank_derive_sort_to_string ds) (CardinalityScore.cls_to_string count)));
@@ -200,8 +200,9 @@ module WidenedSet = Set.Make (struct
 end)
 
 let fixed_point_warning = Compat.warning ~name:"quickchick-fixed-point-unsettled" (fun cycle ->
-  str ("QuickChick's scores for the cycle rooted at " ^ cycle
-       ^ " did not settle within the round limit; the last round's choices are used."))
+  str ("QuickChick could not settle on the best schedules for the mutually dependent relations around "
+       ^ cycle ^ " within the round limit; it uses the last round's choices. The derived code is"
+       ^ " correct but may test less effectively."))
 
 let is_equality_relation rel =
   GenericLib.is_rocq_path (ty_ctr_to_string rel) "Coq.Init.Logic.eq" || ty_ctr_to_string rel = "eq"
@@ -339,16 +340,14 @@ and constructor_valid_schedules (ind_name : ty_ctr) (ctr : rocq_ctr) (result_var
     | _ -> None in
   let unbounded_ranking () = cardinality_ranking () ||
     (compiled_ranking () <> None && compiled_pruning = None) in
-  let score_pruning_mode = match !score_pruning_suspended,
-    (if unbounded_ranking () then None
-     else Sys.getenv_opt "QC_SCHEDULE_SCORE_PRUNING") with
-    | false, Some "baseline" -> `Baseline
-    | _, Some "verify" -> `Verify
-    | _, Some ("0" | "false" | "no" | "off") -> `Off
+  let score_pruning_mode =
     (* Exact selection without a candidate cap needs pruning to stay bounded,
        so it is on unless disabled; cardinality ranking has no bounds. *)
-    | _, _ when unbounded_ranking () -> `Off
-    | _ -> `Prune in
+    if unbounded_ranking () then `Off
+    else if Settings.pruning_baseline () && not !score_pruning_suspended then `Baseline
+    else if Settings.verify_pruning () then `Verify
+    else if not (Settings.pruning ()) then `Off
+    else `Prune in
   let prefer_dense = ds = D_Gen || ds = D_Thm in
   let policy = schedule_ranking_policy () in
   let reuse_stable = reuse_stable_entries () in
@@ -550,7 +549,7 @@ and constructor_best_valid_schedule (ind_name : ty_ctr) (ctr : rocq_ctr) (result
       let scored = List.filter (fun (_, schedule, _, _) -> available schedule) scored in
       let ranked = List.map (fun (i, (steps, _), _, _) ->
         let score = CardinalityScore.score_schedule context (List.map fst steps) in
-        if Sys.getenv_opt "QC_SCHEDULE_TRACE_CONSTRUCTOR" = Some (constructor_to_string (fst ctr)) then
+        if Settings.trace_constructor () = Some (constructor_to_string (fst ctr)) then
           Feedback.msg_notice (str (Printf.sprintf "[cardinality-candidate] id=%d %s\n" i
             (CardinalityScore.to_string score)) ++
             str (schedule_with_densities_to_string (List.assoc i
@@ -609,9 +608,9 @@ and constructor_best_valid_schedule (ind_name : ty_ctr) (ctr : rocq_ctr) (result
           grade_memo := grade_memo_after;
           match BudgetAwareScore.score_schedule context key (List.map fst steps) with
           | Ok score ->
-            (* QC_SCHEDULE_TRACE_CONSTRUCTOR=<name> prints every candidate's score. *)
-            if Sys.getenv_opt "QC_SCHEDULE_TRACE_CONSTRUCTOR" =
-               Some (constructor_to_string (fst ctr)) then
+            (* [Set QuickChick Debug Trace Constructor "C"] prints every
+               candidate's score. *)
+            if Settings.trace_constructor () = Some (constructor_to_string (fst ctr)) then
               Feedback.msg_notice (str (Printf.sprintf "[budget-candidate] id=%d %s\n" i
                 (BudgetAwareScore.to_string score)) ++
                 str (schedule_with_densities_to_string (List.assoc i
@@ -651,7 +650,7 @@ and inductive_best_valid_schedule (rel : rocq_relation) (output_idxs : int list)
   | Some entry -> record_mode_read memo_key (Some entry); read_mode_entry memo_key entry
   | None ->
   record_mode_read memo_key None;
-  let reusable = if Sys.getenv_opt "QC_SCHEDULE_CONTEXT_REUSE" = Some "0" then None
+  let reusable = if not (Settings.context_replay ()) then None
     else List.find_opt context_holds
       (Stdlib.Option.value ~default:[] (Hashtbl.find_opt contextual_derivations memo_key)) in
   match reusable with
@@ -752,8 +751,7 @@ and inductive_best_valid_schedule (rel : rocq_relation) (output_idxs : int list)
   frame, inductive_schedule, overall_density, cycle_independent, budget_score)) in
   (* A mode at the root of a cycle is derived again, with its members seeded
      by their previous results, until no member's grade changes. *)
-  let max_rounds = match Sys.getenv_opt "QC_SCHEDULE_FIXED_POINT_ROUNDS" with
-    | Some n -> (try int_of_string n with Failure _ -> 10) | None -> 10 in
+  let max_rounds = Settings.fixed_point_rounds () in
   (* A mode's state as its readers see it: its grade and its relation score
      (the score of the selected scorer, or none under density). *)
   let member_state m = match m.member_entry with
@@ -922,4 +920,4 @@ let theorem_candidate_loses ~incumbent ms_steps ((steps, sort) : schedule) =
   with Unavailable_mode _ | Noninductive_dependency _ -> true
 
 let theorem_lazy_scoring () =
-  Sys.getenv_opt "QC_THEOREM_LAZY_SCORING" <> Some "0"
+  Settings.lazy_theorem_scoring ()

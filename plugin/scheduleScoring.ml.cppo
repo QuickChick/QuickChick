@@ -552,20 +552,12 @@ let schedule_rank_derive_sort_to_string = function
   | D_Check -> "Check"
   | D_Thm -> "Thm"
 
-let schedule_tie_report_enabled () =
-  match Sys.getenv_opt "QC_SCHEDULE_TIE_REPORT" with
-  | Some "1" | Some "true" | Some "yes" -> true
-  | _ -> false
+(* [Set QuickChick Debug Ties n] reports up to n ties among the best. *)
+let schedule_tie_report_enabled () = Settings.ties () > 0
 
-let schedule_trace_enabled () =
-  match Sys.getenv_opt "QC_SCHEDULE_TRACE" with
-  | Some "1" | Some "true" | Some "yes" -> true
-  | _ -> false
+let schedule_trace_enabled () = Settings.trace ()
 
-let schedule_tie_report_limit () =
-  match Sys.getenv_opt "QC_SCHEDULE_TIE_LIMIT" with
-  | Some s -> (try max 0 (int_of_string s) with Failure _ -> 3)
-  | None -> 3
+let schedule_tie_report_limit () = max 0 (Settings.ties ())
 
 let density_rank = function
   | Checking -> 0

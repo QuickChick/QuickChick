@@ -99,9 +99,7 @@ let to_string = function
 let preserves_independent_swaps = function
   | RankDensityThenVars | RankDensityCountsThenVars | RankDensityOnly
   | RankVarsThenDensity | RankVarsOnly ->
-    (match Sys.getenv_opt "QC_SCHEDULE_POR" with
-     | Some ("0" | "false" | "no") -> false
-     | _ -> true)
+    Settings.swap_reduction ()
 
 let compare_without_id ~prefer_dense policy a b =
   let density () =

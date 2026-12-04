@@ -1,4 +1,6 @@
 From QuickChick Require Import QuickChick.
+Set QuickChick Debug Verify Pruning.
+Set QuickChick Debug Max Candidates 0.
 Require Import List. Import ListNotations.
 
 (* Connected hypotheses with a negated check, shaped like an entity-equality

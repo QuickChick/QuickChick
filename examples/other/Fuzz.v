@@ -14,7 +14,7 @@ Inductive Tree :=
 
 Derive (Arbitrary, Show, Sized, Mutate) for Tree.
 
-QuickChickDebug Debug On.
+Set QuickChick Debug.
 Derive Fuzzy for Tree.
 
 Inductive bst : nat -> nat -> Tree -> Prop :=
@@ -89,7 +89,7 @@ Definition fuzzer :=
   fun (u : unit) => fuzzLoop arbitrary mutate show prop.
 
 FuzzChick prop (fuzzer tt).
-QuickChickDebug Debug On.
+Set QuickChick Debug.
 
 Definition fuzz_fuzzer :=
   fun (u : unit) => fuzzLoop arbitrary fuzz show prop.

@@ -9,7 +9,7 @@ Definition to_be_generated :=
   if (x = y)? then checker ((x = 0)?)
   else checker tt)).
 
-(* QuickChickDebug Debug On. *)
+(* Set QuickChick Debug. *)
 Theorem foo : forall (x y : nat) , x <= 8.
 Proof. quickchick 10. Admitted.
 

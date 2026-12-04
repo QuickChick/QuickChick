@@ -9,7 +9,7 @@ open ScheduleScoring
 open ScheduleContext
 let materialize = SchedulePruning.materialize
 
-(* QC_SCHEDULE_GROUPS=verify: grouped search must produce only orderings the
+(* [QuickChick Debug Verify Groups]: grouped search must produce only orderings the
    joint search admits and keep its best score. *)
 let verify_grouped_search ~grade_schedule ~typ ~ind_name ~ctr_name ~result_vars
     ~output_vars ~ds ~opt ~prefer_dense ~policy ~prepared_inputs
@@ -20,10 +20,9 @@ let verify_grouped_search ~grade_schedule ~typ ~ind_name ~ctr_name ~result_vars
     (* Every grouped candidate must be an ordering the joint search admits
        when it does not merge swap-equivalent orderings. *)
     let unreduced =
-      let previous = Sys.getenv_opt "QC_SCHEDULE_POR" in
-      Unix.putenv "QC_SCHEDULE_POR" "0";
-      Fun.protect ~finally:(fun () ->
-        Unix.putenv "QC_SCHEDULE_POR" (Stdlib.Option.value ~default:"" previous))
+      let previous = !Settings.swap_reduction_suspended in
+      Settings.swap_reduction_suspended := true;
+      Fun.protect ~finally:(fun () -> Settings.swap_reduction_suspended := previous)
         (fun () -> UnifyQC.type_to_schedules typ (Some ind_name) (Some ctr_name)
           result_vars output_vars ds opt) in
     (* Conversion and unification draw fresh names from global counters;
@@ -125,7 +124,7 @@ let verify_grouped_search ~grade_schedule ~typ ~ind_name ~ctr_name ~result_vars
         else Some (canonical joint_triple, canonical grouped_triple)
       | _ -> failwith ("grouped schedule search changed candidate availability for constructor "
             ^ constructor_to_string ctr_name) in
-    match Sys.getenv_opt "QC_SCHEDULE_GROUPS_LOG" with
+    match Settings.groups_log () with
     | None -> ()
     | Some path ->
       let oc = open_out_gen [Open_append; Open_creat] 0o644 path in
@@ -138,11 +137,11 @@ let verify_grouped_search ~grade_schedule ~typ ~ind_name ~ctr_name ~result_vars
           joint_text grouped_text) changed_selection;
       close_out oc
 
-(* QC_BUDGET_AWARE_DEMO: BudgetAware scores of every candidate, for the
+(* [QuickChick Debug Trace Relation]: BudgetAware scores of every candidate, for the
    Specimen parity check. *)
 let budget_aware_demo ~select_best_schedule ~ind_name ~ctr_name ~result_vars
     ~output_vars ~ds ~prepared_inputs schedules schedule_densities =
-  (match Sys.getenv_opt "QC_BUDGET_AWARE_DEMO" with
+  (match Settings.trace_relation () with
    | Some target when target <> "" &&
        String.ends_with ~suffix:target (ty_ctr_to_string ind_name) ->
      let module B = BudgetAwareScore in

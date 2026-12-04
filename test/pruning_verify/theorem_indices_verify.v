@@ -1,6 +1,8 @@
 (* In verification mode, quickchick n i also ranks every theorem candidate
    and fails if skipping changed the i+1 best. *)
 From QuickChick Require Import QuickChick.
+Set QuickChick Debug Verify Pruning.
+Set QuickChick Debug Max Candidates 0.
 Extract Constant defNumTests => "3".
 Inductive le' : nat -> nat -> Prop :=
 | le_n' n : le' n n

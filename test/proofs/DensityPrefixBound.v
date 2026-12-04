@@ -6,7 +6,7 @@
     the premises of [bound_admissible]: every committed step, and every
     forced check, occurs in each completion with the grade the bound uses,
     and the variable-use look-ahead never exceeds the uses the remaining steps
-    incur. QC_SCHEDULE_SCORE_PRUNING=verify checks those premises at run
+    incur. Set QuickChick Debug Verify Pruning checks those premises at run
     time against every completed descendant. *)
 
 From Coq Require Import List Arith Lia Permutation.

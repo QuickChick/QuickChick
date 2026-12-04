@@ -1,4 +1,6 @@
 From QuickChick Require Import QuickChick SchedulingPolicy SchedulingPolicyLaws.
+Set QuickChick Debug Verify Pruning.
+Set QuickChick Debug Max Candidates 0.
 Require Import List Arith Lia. Import ListNotations.
 
 (* A policy whose score depends on local ids themselves. Its fold bound is

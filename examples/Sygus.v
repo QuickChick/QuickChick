@@ -123,7 +123,7 @@ Inductive eval : exp -> nat -> nat -> res -> Prop :=
 
 QuickChick Derive Show for res.
 
-QuickChickDebug Debug Off.
+Unset QuickChick Debug.
 
 QuickChick Derive Explain Generator for (fun e => eval e x y r).
 QuickChick Derive Generator for (fun p => plus n m p).

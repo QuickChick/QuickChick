@@ -13,7 +13,8 @@ For each constructor, the scheduler repeatedly picks the next premise to
 schedule and commits its steps. A positive premise produces all of its
 eligible unbound outputs; a premise whose arguments are all bound becomes a
 check. Orders that differ only by swapping two independent premises are
-explored once (`QC_SCHEDULE_POR=0` disables this reduction).
+explored once (`Unset QuickChick Debug Swap Reduction.` disables this
+reduction).
 
 Selection is exact: the chosen schedule is the best under the scorer among
 all candidates, and among equal scores the first one found wins. Candidate
@@ -164,9 +165,10 @@ model of the OCaml code: `DensityPrefixBound.v` for every density ranking,
 look-ahead. Their premises are that committed steps and forced checks keep
 their grades in every completion, a variable is produced at most once, and
 outputs are unbound when a premise is scheduled.
-`QC_SCHEDULE_SCORE_PRUNING=verify` checks every bound against every completed
-descendant at run time; `test/pruning_verify` and `test/pruning_verify_budget`
-run in that mode.
+`Set QuickChick Debug Verify Pruning.` checks every bound against every
+completed descendant at run time; `test/pruning_verify` and
+`test/pruning_verify_budget` run in that mode. `Unset QuickChick Pruning.`
+turns pruning off.
 
 ## Dependencies and the memo
 
@@ -189,10 +191,11 @@ score its readers saw. BudgetAware's counts can grow without bound around a
 cycle; a count that grows is seeded as unbounded for the next round, and
 later rounds recompute it, so it settles at its exact value or stays
 unbounded when nothing cheaper exists. Cycles that do not settle within ten
-rounds (`QC_SCHEDULE_FIXED_POINT_ROUNDS`) keep their last round and are
-reported by the warning `quickchick-fixed-point-unsettled`. With
-`QC_SCHEDULE_TRACE=1` each round prints how many modes it re-derived and
-which changed; `QC_SCHEDULE_FIXED_POINT=0` turns cycle solving off.
+rounds (`Set QuickChick Debug Fixed Point Rounds n.`) keep their last round
+and are reported by the warning `quickchick-fixed-point-unsettled`; the
+derived code is still correct. With `Set QuickChick Debug Trace.` each round
+prints how many modes it re-derived and which changed;
+`Unset QuickChick Debug Fixed Point.` turns cycle solving off.
 
 Theorem schedules are ranked by the active scorer. BudgetAware and compiled
 policies score a theorem schedule as a generator of the hypotheses' values;
@@ -205,8 +208,9 @@ Under the density family, `quickchick n i` scores candidates lazily: it keeps
 the `i+1` best scored so far, and once the grades seen so far show a
 candidate cannot beat the `i+1`-th of them, its remaining dependencies are not
 derived. Index 0 keeps only the incumbent. BudgetAware and compiled policies,
-and the listing, score every candidate. With `QC_SCHEDULE_SCORE_PRUNING=verify`
-the lazy ranking is checked against scoring every candidate.
+and the listing, score every candidate. With
+`Set QuickChick Debug Verify Pruning.` the lazy ranking is checked against
+scoring every candidate.
 
 ## Constructor weights
 
@@ -219,24 +223,33 @@ and is not substituted through functor application.
 
 ## Diagnostics
 
-These environment variables are for diagnosis and comparison; none is needed
-in normal use.
+Schedule selection has one user setting, `Unset QuickChick Pruning.`, which
+turns pruning off. The `QuickChick Debug` options below are for developing
+and validating the engine; none is needed in normal use. Like other Rocq
+options they can be `Local` or `#[export]` and follow sections and Undo.
 
-| Variable | Effect |
+| Option | Effect |
 | --- | --- |
-| `QC_SCHEDULE_TRACE=1` | Report each selection: policy, candidate count, identifier and score. |
-| `QC_SCHEDULE_TRACE_BOUNDS=1` | With the trace, report every bound and leaf score. |
-| `QC_SCHEDULE_TIE_REPORT=1`, `QC_SCHEDULE_TIE_LIMIT=n` | Report ties among the best candidates (default limit 3; 0 for none). |
-| `QC_SCHEDULE_SELECTION_LOG=file` | Append one line per selected constructor schedule. |
-| `QC_SCHEDULE_SCORE_PRUNING` | `verify` checks bounds instead of cutting; `0`, `false`, `no` or `off` disables pruning. |
-| `QC_SCHEDULE_GROUPS` | `0` searches jointly; `verify` also runs the joint search and fails if the best score differs. |
-| `QC_SCHEDULE_GROUPS_LOG=file` | With `verify`, append one line per verified constructor. |
-| `QC_SCHEDULE_MAX_CANDIDATES=n` | Change the unpruned candidate cap (0 removes it). |
-| `QC_SCHEDULE_POR=0` | Disable swap reduction. |
-| `QC_SCHEDULE_REUSE_STABLE=0`, `QC_SCHEDULE_CONTEXT_REUSE=0` | Disable memo sharing or contextual replay. |
-| `QC_THEOREM_LAZY_SCORING=0` | Score every theorem candidate. |
-| `QC_BUDGET_AWARE_DEMO=relation` | Print BudgetAware scores of every candidate for that relation. |
-| `QC_CARDINALITY_TRACE=1` | Print the cardinality count of each mode. |
+| `Set QuickChick Debug.` | Print the plugin's debug output (formerly `QuickChickDebug Debug On`). |
+| `Set QuickChick Debug Trace.` | Report each selection (policy, candidate count, identifier, score), fixed-point rounds and cardinality counts. |
+| `Set QuickChick Debug Bounds.` | With the trace, report every bound and leaf score. |
+| `Set QuickChick Debug Trace Constructor "C".` | Print the score of every candidate schedule for constructor `C`. |
+| `Set QuickChick Debug Trace Relation "R".` | Print the BudgetAware scores of every candidate for relation `R`. |
+| `Set QuickChick Debug Ties n.` | Report up to `n` ties among the best candidates (0, the default, for none). |
+| `Set QuickChick Debug Selection Log "file".` | Append one line per selected constructor schedule. |
+| `Set QuickChick Debug Verify Pruning.` | Check bounds against completed schedules instead of cutting. |
+| `Set QuickChick Debug Verify Groups.` | Also run the joint search and fail if the best score differs. |
+| `Set QuickChick Debug Groups Log "file".` | With group verification, append one line per verified constructor. |
+| `Set QuickChick Debug Check Caches.` | Recheck cached instance answers and recursive requests. |
+| `Set QuickChick Debug Max Candidates n.` | Change the unpruned candidate cap (0 removes it). |
+| `Set QuickChick Debug Fixed Point Rounds n.` | Change the round limit for cycles (default 10). |
+| `Unset QuickChick Debug Groups.` | Search all premises jointly. |
+| `Unset QuickChick Debug Swap Reduction.` | Explore swap-equivalent orderings separately. |
+| `Unset QuickChick Debug Memo Sharing.`, `Unset QuickChick Debug Context Replay.` | Disable memo sharing or contextual replay. |
+| `Unset QuickChick Debug Lazy Theorem Scoring.` | Score every theorem candidate. |
+| `Unset QuickChick Debug Fixed Point.` | Turn cycle solving off. |
 
-Dune does not track environment variables, so compare modes in separate
-build directories.
+To apply an option to every file of a run, load QuickChick first on the
+command line, for example
+`coqc -rfrom QuickChick QuickChick -set "QuickChick Debug Verify Pruning" ...`;
+without the `-rfrom`, the option does not exist yet when `-set` is read.

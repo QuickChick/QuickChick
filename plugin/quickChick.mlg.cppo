@@ -398,24 +398,17 @@ let run_query f args =
   Vernacstate.System.protect (fun () -> run ?context f args) ()
 #endif
 
-let flag_debug = SummaryRef.ref ~name:"QC_flag_debug" false
+let () = Error.get_flag_debug := Settings.debug
 
-let () = Error.get_flag_debug := (fun () -> SummaryRef.(!) flag_debug)
+let deprecated_debug_command = Compat.warning ~name:"deprecated-quickchick-debug-command"
+  (fun () -> str "QuickChickDebug Debug On/Off is deprecated; use Set or Unset QuickChick Debug.")
 
 let set_debug_flag (flag_name : string) (mode : string) =
-  let toggle =
-    match mode with
-    | "On"  -> true
-    | "Off" -> false
-  in
-  let reference =
-    match flag_name with
-    | "Debug" -> flag_debug
-(*    | "Warn"  -> flag_warn
-    | "Error" -> flag_error *)
-  in
-  let open SummaryRef in
-  reference := toggle 
+  deprecated_debug_command ();
+  match flag_name, mode with
+  | "Debug", ("On" | "Off") ->
+    Goptions.set_bool_option_value ["QuickChick"; "Debug"] (mode = "On")
+  | _ -> CErrors.user_err (str "QuickChickDebug takes Debug On or Debug Off.")
 
 let extract_manually : qualid list SummaryRef.t =
   SummaryRef.ref ~name:"QC_manual_extracts" []

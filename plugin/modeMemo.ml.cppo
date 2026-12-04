@@ -286,7 +286,7 @@ let shared_members : shared_member InductiveScheduleKeyMap.t ref = ref Inductive
 let seeds : ((inductive_schedule * rule_density) * relation_score option) InductiveScheduleKeyMap.t ref =
   ref InductiveScheduleKeyMap.empty
 
-let fixed_point_enabled () = Sys.getenv_opt "QC_SCHEDULE_FIXED_POINT" <> Some "0"
+let fixed_point_enabled () = Settings.fixed_point ()
 
 let root_at_depth depth =
   List.find_opt (fun (d, _, _) -> d = depth) !in_progress_epoch
