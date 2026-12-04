@@ -1,0 +1,11 @@
+; Theories here set QuickChick Debug Verify Pruning: every
+; prefix bound is checked against each completed descendant, and a violation
+; aborts the derivation.
+(alias
+  (name runtest)
+  (deps (alias_rec all)))
+
+(coq.theory
+  (name QuickChick.TestingPruningVerify)
+  (theories QuickChick)
+  (modules pruning_verify compiled_ids compiled_dependencies_verify theorem_indices_verify))

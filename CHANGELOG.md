@@ -4,6 +4,80 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Major 3.0 release of QuickChick. Generators, enumerators and checkers for
+inductive relations are now built from schedules: QuickChick searches the
+orders in which a constructor's premises can be generated or checked and
+picks the best one. See the [migration guide](doc/3.0Migration.md).
+
+### Added
+- `quickchick` generates values that satisfy the goal's hypotheses, instead
+  of generating arbitrary values and filtering them. It derives what it
+  needs; generated tests and helpers stay local to the proof.
+  + `quickchick n i` runs schedule `i` at size `n`; `quickchick_schedules`
+    lists the schedules best first.
+  + Counterexamples are shrunk. A shrunk value that breaks a hypothesis is
+    discarded.
+  + Hypotheses that do not mention the goal's variables are dropped, with
+    the warning `quickchick-dropped-hypothesis`.
+- Choose how schedules are scored with `QuickChick Scorer <name>`
+  (`density`, the default, `budget_aware` or `cardinality`). Scorers can
+  also be written in Rocq; see `doc/SchedulingPolicies.md`.
+- `QuickChick Derive Explain <class> for <target>` prints the schedule
+  chosen for each constructor.
+- Derive for more relations:
+  + fixed or repeated inputs, `(le' 2 y)`, `(R x x)`;
+  + outputs out of order, `(fun '(y, x) => R x y)`;
+  + function calls, `match` and `if` in conclusions;
+  + function-valued arguments, such as a typing context `nat -> ty`;
+  + premises defined by functions, such as `List.In`;
+  + definitions that name a relation, `Definition Step := R`.
+- Derive a missing `Dec_Eq` instance when an equality check needs one.
+  Instances QuickChick derives on its own are reported by the warning
+  `quickchick-derived-instance`.
+- Derive `Show`, `Shrink` and `Arbitrary` for records and `Variant`s
+  (#155, #285), and for types with explicit parameters.
+- Derive generators for mutual types where only some members have a base
+  constructor.
+- A failing test prints its seed; set `QUICKCHICK_SEED` to that number to
+  replay it.
+- `QuickChick Extract Dir "path"` (or `QC Extract Dir`).
+- Bare `Derive` again, opt-in with `From QuickChick Require Import
+  LegacyDerive`.
+- `Dec` instances for `P <-> Q`, `True` and `False`.
+- Options `QuickChick Pruning` and `QuickChick Max Candidates`, and
+  `QuickChick Debug ...` options for tracing.
+
+### Changed
+- Rename `QCDerive` to `QuickChick Derive`, with the short form `QC Derive`.
+  `QC` and `Scorer` are now keywords.
+- `QuickChickDebug Debug On` is deprecated; use `Set QuickChick Debug`.
+- Test programs are compiled with `ocamlfind ocamlopt` unless `QCInclude`
+  is used, which makes each test start about five times faster.
+
+### Removed
+- The old derivation engine and the `using` clauses of derivation commands.
+- Generation of correctness proofs for derived instances. The semantic
+  definitions and lemmas remain; `tutorials/DerivingProofs.v` shows how to
+  write proofs by hand.
+- The `Makefile` build; `make` now runs `dune`.
+
+### Fixed
+- Testing inside modules and on properties of applied functors.
+- Relations with the same name in different modules are no longer
+  confused (#311).
+- Goals about `List.In` and other functions no longer crash `quickchick` (#109).
+- A missing `Show` instance is reported instead of a kernel anomaly.
+- Unsupported goals and premises give a clear error instead of an anomaly.
+- Shrinking stops after `maxShrinks` successful shrinks (#293).
+- `forAllShrinkNonDet n` retries a discarded shrink up to `n` times (#372).
+- Commands keep working when the implicit arguments of `sampleGen`, `show`
+  or `quickCheck` are changed (#351).
+
+### Compatibility
+- Support Coq 8.15 to 8.20 and Rocq 9.0 and 9.1.
+
 ## [2.2.0] - 2026-05-26
 
 - Remove `Derive` in favor of `QCDerive` to avoid clash with Stdlib and Equations

@@ -3,16 +3,12 @@
   (theories QuickChick)
   (modules
     BSTTest
-    DependentTest
-    ; dependentProofs  ; broken
-    enumProofs
-    ; enumSTProofs  ; broken
     ; Fuzz  ; broken
-    ; genProofs  ; broken
     MergeExample
     PluginTest
     ProofGen
     ; Reflection  ; slow
+    STLCShiftBug
     TacticExampleX
     tagging
     ; zoo  ; broken

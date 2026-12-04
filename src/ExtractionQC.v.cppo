@@ -90,7 +90,16 @@ Extract Constant randomRN =>
     let range_Z = Big_int_Z.succ_big_int (Big_int_Z.sub_big_int y x) in
     let range_int = Big_int_Z.int_of_big_int range_Z in
     (Big_int_Z.add_big_int x (Big_int_Z.big_int_of_int (Random.State.int r range_int)), r))".
-Extract Constant newRandomSeed => "(Random.State.make_self_init ())".
+Extract Constant randomSeedNumber =>
+  "(match Sys.getenv_opt ""QUICKCHICK_SEED"" with
+    | None -> Random.State.bits (Random.State.make_self_init ())
+    | Some s ->
+      (match int_of_string_opt (String.trim s) with
+       | Some n when n >= 0 -> n
+       | _ -> prerr_endline (""QUICKCHICK_SEED must be a natural number, not "" ^ s); exit 2))".
+Extract Constant seedOfNumber => "(fun n -> Random.State.make [| n |])".
+(* One seed per program: inlining would rebuild it at every use. *)
+Extraction NoInline newRandomSeed.
 
 Extract Inductive Lazy => "Lazy.t" [lazy].
 Extract Inlined Constant force => "Lazy.force".
@@ -135,5 +144,4 @@ Extract Constant print_extracted_coq_string =>
     | c :: l -> Bytes.set s i c; copy (i+1) l
    in Bytes.to_string (copy 0 l))".
 
-Axiom withTime : forall {A}, (unit -> A) -> AugmentedTime A.
 Extract Constant withTime => "(fun f -> let start = Unix.gettimeofday () in let res = f () in let ending = Unix.gettimeofday () in { aug_res = res; aug_time = ((Float.to_int ((ending -. start) *. 1000000.0))) } )".
