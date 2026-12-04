@@ -14,8 +14,7 @@ dictionaries are implicit; ordinary value inputs remain explicit.
 | `QuickChick Derive Show`, `Shrink`, `Sized` | Existing implementations |
 | `QuickChick Derive Fuzzy`, `Mutate` | Existing implementations, unchanged |
 
-The old engine and its commands (`QuickChick Derive Legacy`, `DeriveLegacy`) have
-been removed.
+The old derivation engine has been removed.
 
 ## Examples
 

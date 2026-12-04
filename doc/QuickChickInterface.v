@@ -610,10 +610,9 @@ Declare Instance Dec_eq_list (A : Type)
    Prefer [QuickChick Derive] with the normal [QuickChick] import.
 
    [QuickChick Derive] uses the scheduled engine for generation, enumeration, and
-   checking, including [DecOpt] and its [Checker] alias. The old engines and
-   their [QuickChick Derive Legacy] and [DeriveLegacy] commands have been
-   removed, and correctness proofs for derived instances are no longer
-   generated.
+   checking, including [DecOpt] and its [Checker] alias. The old derivation
+   engine has been removed, and correctness proofs for derived instances are
+   no longer generated.
 
    Public wrappers preserve [Gen A] and [Enum A] prerequisites and default
    instance names. Repeated explicit commands create fresh names. Type and
