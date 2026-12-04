@@ -26,8 +26,9 @@ keep the search bounded.
   earlier candidate wins ties, cutting on "no better than the incumbent" does
   not change the selection. Pruning is on by default. Scorers without a bound
   (cardinality, and Rocq scorers that do not prove theirs) search
-  exhaustively up to 1,000 candidates per constructor; the cap applies only
-  to them.
+  exhaustively up to 1,000 candidates per constructor (`Set QuickChick Max
+  Candidates n.`, 0 for no limit); the limit applies only to them. Reaching
+  it is reported by the warning `quickchick-candidate-limit`.
 - **Independent groups.** Premises that share no unbound variables form
   separate groups, searched on their own. Combining group scores can reverse a
   local preference (a maximum absorbs a lead that a sum keeps), so each group
@@ -128,7 +129,8 @@ schedule below may be scored in a context that knows more, since a pending
 dependency may have completed meanwhile, so a step scorer must score an
 unknown dependency no worse than any completed one. A proof that uses axioms,
 such as an admitted lemma, still enables pruning, with a warning. Without a
-proof the policy is searched unpruned, under the candidate cap.
+proof the policy is searched unpruned, under the candidate limit
+(`QuickChick Max Candidates`).
 
 `src/SchedulingPolicyLaws.v` builds policies with these proofs:
 
@@ -223,8 +225,9 @@ and is not substituted through functor application.
 
 ## Diagnostics
 
-Schedule selection has one user setting, `Unset QuickChick Pruning.`, which
-turns pruning off. The `QuickChick Debug` options below are for developing
+Schedule selection has two user settings: `Unset QuickChick Pruning.` turns
+pruning off, and `Set QuickChick Max Candidates n.` changes the candidate
+limit of searches that do not prune. The `QuickChick Debug` options below are for developing
 and validating the engine; none is needed in normal use. Like other Rocq
 options they can be `Local` or `#[export]` and follow sections and Undo.
 
@@ -241,7 +244,6 @@ options they can be `Local` or `#[export]` and follow sections and Undo.
 | `Set QuickChick Debug Verify Groups.` | Also run the joint search and fail if the best score differs. |
 | `Set QuickChick Debug Groups Log "file".` | With group verification, append one line per verified constructor. |
 | `Set QuickChick Debug Check Caches.` | Recheck cached instance answers and recursive requests. |
-| `Set QuickChick Debug Max Candidates n.` | Change the unpruned candidate cap (0 removes it). |
 | `Set QuickChick Debug Fixed Point Rounds n.` | Change the round limit for cycles (default 10). |
 | `Unset QuickChick Debug Groups.` | Search all premises jointly. |
 | `Unset QuickChick Debug Swap Reduction.` | Explore swap-equivalent orderings separately. |

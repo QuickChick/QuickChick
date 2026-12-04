@@ -93,10 +93,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   policies from step scores with both proofs supplied.
 - Schedule selection is exact by default: score-based pruning, proved sound
   for the built-in rankings, replaces the 1,000-candidate cap.
-  `Unset QuickChick Pruning.` disables it. Cardinality ranking has no
-  bounds and keeps the cap.
+  `Unset QuickChick Pruning.` disables it. Searches that cannot prune
+  (pruning off, cardinality, Rocq scorers without a proved bound) keep a
+  limit of 1,000 candidates per constructor, set with
+  `Set QuickChick Max Candidates n.` and reported by the warning
+  `quickchick-candidate-limit`.
 - Schedule search is configured with Rocq options rather than environment
-  variables: `QuickChick Pruning`, and `QuickChick Debug ...` options for
+  variables: `QuickChick Pruning`, `QuickChick Max Candidates`, and `QuickChick Debug ...` options for
   tracing and validation (see `doc/SchedulingPolicies.md`).
   `QuickChickDebug Debug On/Off` is deprecated in favour of
   `Set/Unset QuickChick Debug`.

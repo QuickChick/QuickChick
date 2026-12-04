@@ -660,6 +660,11 @@ module ScheduleTbl = Hashtbl.Make(struct
     h * 31 + Hashtbl.hash_param 8 32 step) 0 steps land max_int
 end)
 
+let candidate_limit_warning = Compat.warning ~name:"quickchick-candidate-limit" (fun limit ->
+  str (Printf.sprintf "QuickChick's schedule search stopped at its limit of %d candidate%s for one \
+constructor, so it may miss better schedules. Set QuickChick Max Candidates n raises the limit \
+(0 for none)." limit (if limit = 1 then "" else "s")))
+
 let possible_schedules_with_advanced_pruning ?(max_schedules=100000)
     ?(reduce_orderings=true)
     ?(maximal_outputs=false)
@@ -727,10 +732,7 @@ let possible_schedules_with_advanced_pruning ?(max_schedules=100000)
     let converted = pre_to_schedule pre_steps in
     prune path floor (normalize_schedule_advanced converted))
     should_prune_prefix_with_floor in
-  let warn_limit () =
-    Feedback.msg_warning (str (Printf.sprintf
-      "Schedule search reached its %d-candidate limit; ranking may omit better schedules"
-      max_schedules)) in
+  let warn_limit () = candidate_limit_warning max_schedules in
   let take_limited stream =
     let peek_limit = if max_schedules = max_int then max_int else max_schedules + 1 in
     let candidates = stream |> seq_take peek_limit |> List.of_seq in
@@ -798,7 +800,7 @@ let possible_schedules_with_advanced_pruning ?(max_schedules=100000)
     if ScheduleTbl.mem seen schedule then false
     else (ScheduleTbl.add seen schedule (); true))
 
-(* [QuickChick Debug Max Candidates] overrides the unpruned search's candidate cap,
+(* [QuickChick Max Candidates] sets the unpruned search's candidate cap,
    for diagnosis; 0 removes it. *)
 let unpruned_candidate_cap () =
   match Settings.max_candidates () with

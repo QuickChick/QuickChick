@@ -1,6 +1,6 @@
 (* QuickChick's settings are Rocq options, so they live in the file, follow
-   sections, Local/Export and Undo, and are seen by the build. Only
-   [QuickChick Pruning] is meant for users; the [QuickChick Debug] options
+   sections, Local/Export and Undo, and are seen by the build. [QuickChick
+   Pruning] and [QuickChick Max Candidates] are meant for users; the [QuickChick Debug] options
    trace, check and switch off parts of the engine for development and
    validation. *)
 
@@ -9,6 +9,10 @@ let debug_key l = key ("Debug" :: l)
 
 (* Score-based pruning of schedule search (exact; on by default). *)
 let pruning = Compat.bool_option (key ["Pruning"]) true
+
+(* Candidates per constructor for searches that cannot prune (pruning off,
+   cardinality, Rocq scorers without a proved bound); 0 for no limit. *)
+let max_candidates = Compat.int_option (key ["Max"; "Candidates"]) 1000
 
 (* Plugin debug output (formerly [QuickChickDebug Debug On]). *)
 let debug = Compat.bool_option (key ["Debug"]) false
@@ -35,7 +39,6 @@ let context_replay = Compat.bool_option (debug_key ["Context"; "Replay"]) true
 let lazy_theorem_scoring = Compat.bool_option (debug_key ["Lazy"; "Theorem"; "Scoring"]) true
 let fixed_point = Compat.bool_option (debug_key ["Fixed"; "Point"]) true
 let fixed_point_rounds = Compat.int_option (debug_key ["Fixed"; "Point"; "Rounds"]) 10
-let max_candidates = Compat.int_option (debug_key ["Max"; "Candidates"]) 1000
 
 let swap_reduction_option = Compat.bool_option (debug_key ["Swap"; "Reduction"]) true
 (* Diagnostics compare against the unreduced search by suspending it. *)
