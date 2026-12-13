@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [2.2.1] - 2026-12-13
+
+- Compatibility with Rocq 9.1-9.3
+- Fix extraction of
+    + `Nat.sub`, `Hexadecimal.int`, `Number.int`
+    + `randomRInt` and `randomRN` for large ranges
+
 ## [2.2.0] - 2026-05-26
 
 - Remove `Derive` in favor of `QCDerive` to avoid clash with Stdlib and Equations
